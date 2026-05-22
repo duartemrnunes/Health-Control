@@ -599,7 +599,7 @@
 
   <!-- SCRIPT DE LÓGICA CORE (HÍBRIDO: LOCAL ISOLADO & SECURE CLOUD COMPATIBLE) -->
   <script type="module">
-    // Importações Oficiais de Módulos Firebase do CDN
+    // Importações Oficiais de Módulos Firebase do CDN (Adequado para Browsers sem bundlers)
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     import { getAuth, signInAnonymously, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
     import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
@@ -620,6 +620,9 @@
     let simInterval = null;
     let googleTokenClient = null;
     let googleClientId = localStorage.getItem('google_client_id') || '';
+    
+    // Variável global de controlo de modal declarada corretamente para o strict mode
+    let currentModalType = null;
 
     // DADOS DE PREENCHIMENTO INICIAIS (HISTÓRICO LOCAL DO TELEMÓVEL)
     function getMockInitialData() {
@@ -725,13 +728,23 @@
 
     // INICIALIZAÇÃO DA BASE DE DADOS (LOCAL E CLOUD COM REGRA 3)
     async function initializeSystemDatabase() {
-      const firebaseConfigStr = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+      // Configuração real do Firebase do utilizador integrada com sucesso!
+      const firebaseConfig = {
+        apiKey: "AIzaSyBmfD6t3xcS1LEjS22bMQCPb-SsDcIjsXk",
+        authDomain: "healthcontrol-2026.firebaseapp.com",
+        projectId: "healthcontrol-2026",
+        storageBucket: "healthcontrol-2026.firebasestorage.app",
+        messagingSenderId: "1026275656941",
+        appId: "1:1026275656941:web:000a4682f75731ba43b8e4",
+        measurementId: "G-HLQ2KVFK08"
+      };
+      
+      const firebaseConfigStr = JSON.stringify(firebaseConfig);
       
       loadActiveUserData();
 
       if (firebaseConfigStr) {
         try {
-          const firebaseConfig = JSON.parse(firebaseConfigStr);
           const app = initializeApp(firebaseConfig);
           auth = getAuth(app);
           db = getFirestore(app);
@@ -1021,6 +1034,7 @@
       saveToLocalStorage();
     }
 
+    // MANUTENÇÃO DOS CAMPOS MANUAIS
     function manualOverrideField(field, value) {
       ensureDayStructure(currentActiveDate);
       const valParsed = parseDecimal(value) || 0;
@@ -1934,6 +1948,7 @@
       document.getElementById('meal-modal').classList.remove('hidden');
     }
 
+    // Corrigido: Declaração fidedigna da função closeMealModal no ecossistema local e global
     function closeMealModal() {
       document.getElementById('meal-modal').classList.add('hidden');
     }
